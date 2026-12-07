@@ -1,134 +1,35 @@
-# 🎬 MovieLens Data Warehouse & Analytics Pipeline
+# Netflix Data & SOC Portal (MovieLens 20M + dbt + Elastic/Kibana)
 
-An end-to-end **cloud data warehouse and analytics engineering project** built using the **MovieLens dataset**, **Snowflake**, and **dbt**.
+Full-stack web application built around the `dbt/netflix` Snowflake warehouse and `ml-20m` dataset, with a dedicated **Threat Analysis** SOC page powered by **Elasticsearch** and **Kibana**.
 
-The project demonstrates a complete data pipeline starting from raw MovieLens files, loading them into Snowflake through internal staging, transforming and cleaning the data using dbt, and creating analytics-ready **Fact and Dimension tables** following a **Medallion Architecture**.
+## Architecture
 
----
+- **`dbt/netflix/`** — Existing Snowflake dbt project (`13` models across `staging`, `dim`, `fct`, `supp`, plus `1` seed, `1` snapshot, `13` tests, `1` macro, `1` analysis).
+- **`ml-20m/ml-20m/`** — MovieLens 20M CSV dataset (`27,278` movies, `20,000,263` ratings, `465,564` tags, `1,128` genome tags).
+- **`web/server/`** — Express + TypeScript REST API serving MovieLens analytics/catalog, live dbt lineage & code audit diagnostics, and Elastic/Kibana SOC integration.
+- **`web/client/`** — React + Vite + TypeScript frontend with persistent Navigation Bar (`Overview`, `Movie Catalog`, `dbt Pipeline`, `Threat Analysis`).
+- **`docker-compose.yml` & `elastic/`** — Elasticsearch 8.15.3 (`:9200`), Kibana 8.15.3 (`:5601`), and pre-built Kibana Saved Objects NDJSON (`elastic/kibana-soc-dashboard.ndjson`).
 
-## 📌 Project Overview
+## Quick Start
 
-The objective of this project is to build a scalable and analytics-ready data warehouse for the MovieLens dataset.
+### 1. Install & Run Web App
+```powershell
+# Terminal 1 - Backend API (http://localhost:4000)
+cd web\server
+npm install
+npm run dev
 
-The pipeline performs:
+# Terminal 2 - React Frontend (http://localhost:5173)
+cd web\client
+npm install
+npm run dev
+```
 
-- Data ingestion
-- Data staging
-- Data cleaning
-- Data transformation
-- Data validation
-- Data modeling
-- Dimensional modeling
-- Fact and Dimension table creation
-- Data quality testing
-- Historical data tracking using dbt snapshots
-- Incremental data processing
-- Version control using Git and GitHub
-
-The final warehouse provides structured datasets that can be used for:
-
-- Movie analytics
-- User rating analysis
-- Genre analysis
-- Movie-tag analysis
-- Rating trends
-- Business Intelligence
-- Reporting
-- Analytical querying
-
----
-
-# 🏗️ Architecture
-
-```text
-                        MovieLens Dataset
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │   Raw CSV Files   │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │ Snowflake Internal│
-                    │      Stage        │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │     RAW Layer     │
-                    │  Source Tables    │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │    dbt Models     │
-                    │ SQL Transformations│
-                    └─────────┬─────────┘
-                              │
-               ┌──────────────┼──────────────┐
-               │              │              │
-               ▼              ▼              ▼
-        ┌────────────┐ ┌────────────┐ ┌────────────┐
-        │  Staging   │ │ Dimensions │ │   Facts    │
-        │   Layer    │ │   Layer    │ │   Layer    │
-        └────────────┘ └────────────┘ └────────────┘
-               │              │              │
-               └──────────────┼──────────────┘
-                              ▼
-                    ┌───────────────────┐
-                    │ Analytics-Ready   │
-                    │      Data         │
-                    └───────────────────┘
-🛠️ Tech Stack
-Programming & Query Languages
-SQL – Data extraction, transformation, validation, and modeling
-Python – Data processing and analytics support
-Cloud & Data Warehouse
-Snowflake – Cloud-based data warehouse
-Snowflake Internal Stage – Data file staging and ingestion
-Data Transformation
-dbt (Data Build Tool) – SQL-based data transformation and analytics engineering
-dbt Models – Staging, dimension, and fact transformations
-dbt Snapshots – Historical data tracking
-dbt Tests – Data quality and integrity validation
-dbt Documentation – Data model documentation
-
-🎯 Key Skills Demonstrated
-**Data Engineering**
-ETL / ELT
-Data ingestion
-Data transformation
-Data pipelines
-Data warehousing
-Incremental processing
-**Data Analytics**
-SQL analytics
-Data cleaning
-Data validation
-Exploratory analysis
-Statistical analysis
-KPI analysis
-**Data Modeling**
-Dimensional modeling
-Fact tables
-Dimension tables
-Star schema concepts
-Referential integrity
-**Cloud**
-Snowflake
-Cloud data warehouse
-Snowflake internal staging
-**Analytics Engineering**
-dbt
-dbt models
-dbt tests
-dbt snapshots
-dbt documentation
-SQL transformations
-**DevOps / Version Control**/
-Git
-GitHub
-Version control
-
-
+### 2. Optional: Start Live Elasticsearch & Kibana SOC Stack
+```powershell
+# From repository root
+docker compose up -d
+```
+Once Elasticsearch (`:9200`) and Kibana (`:5601`) are healthy, open **Threat Analysis** in the navbar and click:
+1. **Seed Elastic Index** (creates `netflix-soc-logs-2026.12` ECS index and bulk-indexes events)
+2. **Import Kibana Dashboard** (imports `elastic/kibana-soc-dashboard.ndjson` into Kibana)
