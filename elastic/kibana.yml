@@ -1,0 +1,14 @@
+server.host: "0.0.0.0"
+server.name: "netflix-soc-kibana"
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+# Allow embedding Kibana Threat Analysis dashboards inside the React web portal on localhost
+csp.strict: false
+csp.rules:
+  - "script-src 'unsafe-eval' 'self'"
+  - "worker-src blob: 'self'"
+  - "style-src 'unsafe-inline' 'self'"
+  - "frame-ancestors 'self' http://localhost:5173 http://localhost:4000 http://127.0.0.1:5173 http://127.0.0.1:4000"
+server.xsrf.allowlist:
+  - /api/saved_objects/_import
+xpack.security.sameSiteCookies: None
